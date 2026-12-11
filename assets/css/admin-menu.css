@@ -1,0 +1,15 @@
+/*
+ * Sidebar rows this plugin registers so WordPress can resolve them, but that a
+ * reader should never see.
+ *
+ * Every screen is a real submenu page under this plugin's menu — that is what
+ * makes the capability check and the "which section am I in" highlight work
+ * without either being guessed at. The rows for screens reached from inside
+ * another screen are then hidden here. See wellweb_seo_nav_add_hidden_page()
+ * for why removing them instead breaks both.
+ *
+ * Loaded on every admin screen, because the sidebar is on every admin screen.
+ */
+#adminmenu .ww-nav-hidden {
+	display: none;
+}

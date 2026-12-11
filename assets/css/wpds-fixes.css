@@ -1,0 +1,924 @@
+/* ============================================================
+   WPDS — V2 SCREEN CORRECTIONS
+   ------------------------------------------------------------
+   Loads LAST: wpds.css → wpds-v2.css → this file. That order is
+   the whole point, and it is declared as a dependency chain in
+   wellweb_seo_enqueue_wpds() so it is a fact rather than a
+   coincidence.
+
+   These rules lived at the end of wpds.css, which sounds like
+   the same thing and is not: wpds-v2.css is enqueued AFTER
+   wpds.css, so six of them — the Home checklist, the health
+   stat separators, the metabox label row, the page-head meta —
+   were being overridden by the vendored sheet they were written
+   to correct. They shipped doing nothing.
+
+   That was invisible for a while because they were verified by
+   injecting a <style> into <head>, which puts them last in the
+   cascade. That is not where they land when shipped. Verify a
+   cascade fix in the file, or against a real page load.
+
+   Nothing here may use `!important`. If a rule needs more
+   weight than the vendored sheet, it wins by being in this file.
+   ============================================================ */
+
+/* ─── A page-level card is a panel ──────────────────────────
+   This used to be a rule: every `.wpds-card` on a v2 page was
+   given the panel's geometry and its plain title, because
+   Product feeds and GA4 rendered a card as their outermost
+   container and so read as a different product beside the
+   panel-based screens.
+
+   Design System v2.8 defines the card the other way round — a
+   sunken head with a hairline under it, 14/18 padding — so a
+   global override of that shape meant the design system's own
+   card could not be drawn anywhere in the plugin. Those two
+   screens now open a `.wpds-panel` like every other screen
+   does, and this rule is gone rather than narrowed.
+
+   Cards NESTED in a panel are a different question and still
+   lose their frame; that rule is below, and it is the one that
+   keeps a settings section from being a box inside a box. */
+
+/* ─── A card inside a v2 panel loses its own frame ──────────
+   `.wpds-card` is from the pre-v2 design, where it WAS the
+   frame. There are 43 of them across 15 files, and the ones
+   that now sit inside a `.wpds-panel` draw a second border, a
+   second grey header bar and a second shadow inside the
+   panel's — so a settings section reads as a box in a box with
+   two titles, and the eye cannot tell which level owns what.
+
+   De-chromed rather than rewritten because the markup itself is
+   fine: a heading, a sub-line and a body is exactly the right
+   structure. It is only the frame that is now drawn twice. */
+
+.wpds.wpds-v2 .wpds-panel .wpds-card {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.wpds.wpds-v2 .wpds-panel .wpds-card + .wpds-card {
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--wp-line);   /* a rule between siblings, not a box around each */
+}
+.wpds.wpds-v2 .wpds-panel .wpds-card__head {
+  padding: 0 0 var(--sp-2);
+  border-bottom: 0;
+  background: none;
+}
+.wpds.wpds-v2 .wpds-panel .wpds-card__body { padding: 0; }
+.wpds.wpds-v2 .wpds-panel .wpds-card__foot {
+  padding: var(--sp-3) 0 0;
+  border-top: 0;
+  background: none;
+}
+
+/* The panel already has a 14px/600 title. A nested card title at
+   the same weight competes with it, so it steps down a level —
+   still a heading, visibly subordinate. */
+.wpds.wpds-v2 .wpds-panel .wpds-card__title {
+  font-size: 13px;
+  color: var(--wp-ink-2);
+}
+
+/* Dashicons in a nested card head give the section a second
+   visual anchor a few pixels from the panel's title, and none of
+   them carries information the title does not. Hidden here only
+   — buttons keep their icons, where the icon is the affordance. */
+.wpds.wpds-v2 .wpds-panel .wpds-card__head .dashicons {
+  display: none;
+}
+
+/* ─── Legacy containers inside a v2 panel, same treatment ───
+   The retheme layer above gives `.wellweb-seo-redirect-container`
+   and its siblings a card frame, which was right when each was
+   the outermost thing on a screen of its own. Traffic now renders
+   the 404 log INSIDE a `.wpds-panel`, so the frame is drawn twice
+   and the segment strip ends up looking like it belongs to a
+   different panel from the table it filters — the two boxes have
+   a 16px gap and two separate borders between them.
+
+   Listed explicitly rather than as a blanket rule: these are the
+   seven containers the retheme layer frames, and a wildcard here
+   would strip borders off things that want them. */
+
+.wpds.wpds-v2 .wpds-panel .ww-card,
+.wpds.wpds-v2 .wpds-panel .wellweb-pseo-section,
+.wpds.wpds-v2 .wpds-panel .wellweb-pseo-container,
+.wpds.wpds-v2 .wpds-panel .wcc-group,
+.wpds.wpds-v2 .wpds-panel .wellweb-telemetry-settings,
+.wpds.wpds-v2 .wpds-panel .wellweb-seo-redirect-container,
+.wpds.wpds-v2 .wpds-panel .wellweb-seo-snapshots-container {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0 var(--sp-4) var(--sp-4);
+  margin-bottom: 0;
+}
+
+/* ─── Destructive row actions are links, not buttons ────────
+   `.button-link-delete` is WordPress's own class for exactly
+   this, and nothing in this plugin ever defined it — so a
+   `<button class="button-link-delete">` fell all the way through
+   to the browser's NATIVE control styling: `2px outset` black
+   border, grey face, square corners. On the 404 log that put a
+   raised 1990s push-button in red text on every row, and made
+   Delete the loudest thing in a table whose point is the paths.
+
+   A red text link, which is what the class means everywhere else
+   in WordPress. */
+
+.wpds .button-link-delete,
+.wpds button.button-link-delete {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--wp-error);
+  font-size: 13px;
+  line-height: inherit;
+  cursor: pointer;
+}
+.wpds .button-link-delete:hover,
+.wpds button.button-link-delete:hover {
+  color: var(--wp-error);
+  text-decoration: underline;
+}
+
+/* ─── Segmented control: the count belongs in the label ─────
+   "Needs work" tells you nothing about whether to click it. */
+
+.wpds.wpds-v2 .wpds-seg__count {
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--wp-sunken);
+  color: var(--wp-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wpds.wpds-v2 .wpds-seg__btn[aria-pressed="true"] .wpds-seg__count {
+  background: var(--wp-surface);
+  color: var(--wp-ink-2);
+}
+
+/* ─── "More <section> tools", at the foot of a screen ───────
+   Deliberately the quietest thing on the page: link-coloured
+   text on the page background, no panel, no buttons. It is a
+   footer, and a footer that draws the eye is a failure. An
+   earlier version rendered these as a row of secondary buttons
+   directly under the page title, which read as the screen's
+   primary navigation. */
+
+.wpds.wpds-v2 .wpds-morelinks {
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--wp-line);
+}
+.wpds.wpds-v2 .wpds-morelinks__title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--wp-muted);
+  margin: 0 0 var(--sp-2);
+}
+.wpds.wpds-v2 .wpds-morelinks__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wpds.wpds-v2 .wpds-morelinks__list li { margin: 0; }
+.wpds.wpds-v2 .wpds-morelinks__list a { font-size: 13px; }
+
+/* ─── Home: the checklist is a sequence, not a grid ─────────
+   `auto-fit, minmax(220px, 1fr)` put all five setup steps in one
+   row at any normal admin width. Three things went wrong at
+   once: each tile was too narrow for its own hint text so the
+   tiles ended up different heights; a left-to-right row implies
+   an order the eye does not actually follow across five equal
+   boxes; and `is-next` — the whole point of the panel, the one
+   step you should do now — landed wherever the grid put it.
+
+   A vertical list restores all three. You read down, the next
+   step is where you look first, and one full-width row per step
+   has room for its hint. Costs about 100px of height on a panel
+   that only exists until setup is finished. */
+
+.wpds.wpds-v2 .wpds-steps {
+  display: block;
+}
+.wpds.wpds-v2 .wpds-step {
+  margin-bottom: var(--sp-2);
+  align-items: center;
+}
+.wpds.wpds-v2 .wpds-step:last-child { margin-bottom: 0; }
+
+/* The one step to do now earns the accent; a finished step is
+   struck through the mark, not the label — a line through the
+   words makes them harder to read for no gain. */
+.wpds.wpds-v2 .wpds-step.is-next {
+  border-color: var(--wp-blue);
+  box-shadow: inset 3px 0 0 0 var(--wp-blue);
+}
+
+/* ─── Home: Health stats need a boundary ───────────────────
+   Four figures in a row with nothing between them read as one
+   run of numbers — "72 148 3 2" — and the labels above them do
+   not separate strongly enough to undo that. A hairline between
+   columns is the least ink that fixes it. */
+
+.wpds.wpds-v2 .wpds-stats { gap: 0; }
+.wpds.wpds-v2 .wpds-stats > .wpds-stat {
+  padding: 0 var(--sp-5);
+  border-inline-start: 1px solid var(--wp-line);
+}
+.wpds.wpds-v2 .wpds-stats > .wpds-stat:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+/* Wrapped rows would otherwise show a stray leading rule, and
+   `:first-child` cannot see where a row begins. */
+@media (max-width: 782px) {
+  .wpds.wpds-v2 .wpds-stats > .wpds-stat {
+    padding: var(--sp-3) 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--wp-line);
+  }
+  .wpds.wpds-v2 .wpds-stats > .wpds-stat:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* ─── Equal-width columns of panels ─────────────────────────
+   The layout Traffic needed and did not have, so it borrowed
+   `.wpds-fields` — the label/control grid — and overrode its
+   columns inline. That inherited `align-items: start`, which
+   sizes each panel to its own content, and no amount of
+   `height: 100%` fixes it: a grid item aligned to `start` sits in
+   a row as tall as itself, so 100% of that is its own height.
+
+   `stretch` is the default and is stated anyway, because the
+   whole point of this class is the property that was wrong. */
+
+.wpds.wpds-v2 .wpds-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  align-items: stretch;
+  gap: var(--sp-4);
+}
+
+/* The margin is the actual reason the two panels on Traffic were
+   different heights, and it is not obvious: `.wpds-panel +
+   .wpds-panel` adds a 16px top margin to separate VERTICALLY
+   stacked panels, and a second panel in a grid row is still an
+   adjacent sibling. So it stretched to the row height and then
+   lost 16px to its own margin — 141.5 becomes 125.5 — while also
+   starting 16px lower than its neighbour.
+
+   `align-items: stretch` cannot save it, because stretch fills
+   the area minus margins; this had to be the margin. Zeroing the
+   top margin is also simply correct: `gap` already does the
+   separating here, in both axes. */
+.wpds.wpds-v2 .wpds-cols > * { min-width: 0; }
+
+/* Matched as `.wpds-panel + .wpds-panel`, not `> *`, because the
+   rule being overridden is `.wpds.wpds-v2 .wpds-panel +
+   .wpds-panel` — four class selectors. A `> *` form is three
+   classes and a universal, which loses, and loses silently: the
+   panels simply stay misaligned with a correct-looking rule
+   sitting right there. */
+.wpds.wpds-v2 .wpds-cols > .wpds-panel,
+.wpds.wpds-v2 .wpds-cols > .wpds-panel + .wpds-panel,
+.wpds.wpds-v2 .wpds-cols > .wpds-card,
+.wpds.wpds-v2 .wpds-cols > .wpds-card + .wpds-card {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* ─── 404 log: capture settings is a footer ────────────────- */
+
+.wpds.wpds-v2 .wellweb-seo-not-found-settings {
+  /* The box is cleared explicitly. An earlier rule
+     (`.wpds details.wellweb-seo-not-found-settings`) frames this
+     as a standalone card, which was right on the old 404 screen
+     where it was the only other thing on the page. Inside the
+     Traffic panel it drew a second card under the table, so
+     moving the panel to the foot traded one misplaced box for a
+     stray one. Setting only `border-top` left the other three
+     sides behind — hence the full reset. */
+  background: none;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--wp-line);
+  margin: 0 var(--sp-4);
+  padding: var(--sp-2) 0 var(--sp-4);
+}
+.wpds.wpds-v2 .wellweb-seo-not-found-settings > summary {
+  padding: var(--sp-2) 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wp-ink-2);
+}
+.wpds.wpds-v2 .wellweb-seo-not-found-settings[open] > summary {
+  border-bottom: 0;
+}
+
+/* ─── Metabox: the AI link must not wrap ───────────────────
+   "✦ Write with AI" rendered as a three-line stack — "✦ / Write
+   / with", with "AI" clipped — in a 24px-wide box at the end of
+   the field label. The button was fine; it was being crushed.
+
+   Its row is `.wwsh-field-name`, the legacy class, not the
+   design's `.wpds-meta__label-row`, which appears nowhere in this
+   metabox. So the vendored rule that gives the button
+   `margin-inline-start: auto` never applied, and in a flex row
+   with a label and a character counter ahead of it the button was
+   simply the thing that shrank. Both selectors are listed, so
+   this holds whichever class the markup ends up carrying.
+
+   `flex: none` is the fix and `nowrap` is the belt: one stops it
+   being shrunk below its content, the other stops it breaking if
+   something else ever does. */
+
+.wpds .wwsh-field-name,
+.wpds .wpds-meta__label-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+.wpds .wwsh-field-name > .wpds-btn--text-ai,
+.wpds .wpds-meta__label-row > .wpds-btn--text-ai {
+  margin-inline-start: auto;
+  flex: none;
+  white-space: nowrap;
+}
+
+/* And the actual cause of the crushing: `.ww-ai-generate-btn` is
+   the legacy rule for this button, from when it was a 24×24
+   square containing only the ✦ glyph — `width: 24px; height:
+   24px`. The v2 markup put the words "Write with AI" inside a
+   button still carrying it, so the text had a 24px box to wrap
+   in and did exactly that.
+
+   Two classes beat one, so where an element has both the v2
+   text-link presentation wins and the fixed square is released.
+   The legacy rule is left alone for the buttons that are still
+   icon-only. */
+.wpds .ww-ai-generate-btn.wpds-btn--text-ai {
+  width: auto;
+  height: auto;
+  border: 0;
+  background: transparent;
+  white-space: nowrap;
+}
+
+
+/* ─── A long page description wraps at a readable measure ───
+   `wpds-pagehead__meta` was designed for a short trailing fact —
+   "wellweb-redesign.example.com · not scanned yet" — sitting on
+   the title's baseline. Integrations and Product feeds put a
+   two-sentence explanation in it, which wrapped to the full
+   1240px and gave the screen a 150-character line length to open
+   with. Capped at a normal prose measure; short metas are
+   unaffected, since they never reach the cap. */
+
+.wpds.wpds-v2 .wpds-pagehead__meta { max-width: 88ch; }
+
+/* ─── Getting back from a screen with no sidebar row ────────
+   Six screens are reachable only from their section's "More
+   tools" list. They are real pages with their own URL, and until
+   now arriving at one told you nothing: the heading named the
+   SECTION rather than the screen, the sidebar highlighted a
+   different plugin's menu, and there was no link back. The only
+   way out was the browser's Back button.
+
+   The link sits above the title rather than beside it, so the
+   heading still reads as the heading. */
+
+.wpds.wpds-v2 .wpds-pagehead__back {
+  margin-bottom: var(--sp-1);
+}
+.wpds.wpds-v2 .wpds-backlink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: 13px;
+  color: var(--wp-muted);
+  text-decoration: none;
+}
+.wpds.wpds-v2 .wpds-backlink:hover {
+  color: var(--wp-blue);
+  text-decoration: underline;
+}
+
+/* ─── Settings-API output inside a panel ────────────────────
+   `do_settings_sections()` emits a flat run of `<h2>`, `<p>` and
+   `<table class="form-table">` with no wrapper per section — so
+   once the run is inside a panel, the headings are the only thing
+   marking where one section ends and the next begins. They get a
+   rule above and the panel title's weight; the first one does not,
+   because a divider at the top of a box is a line against a
+   border. */
+
+.wpds.wpds-v2 .wpds-panel > h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: var(--sp-5) 0 var(--sp-2);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--wp-line);
+}
+.wpds.wpds-v2 .wpds-panel > h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+/* An empty anchor target — `<a id="section-sitemap"></a>` — counts
+   as a first child and would push the first heading into the
+   divider treatment. */
+.wpds.wpds-v2 .wpds-panel > a[id]:empty:first-child + h2 {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.wpds.wpds-v2 .wpds-panel > p {
+  color: var(--wp-muted);
+  margin-bottom: var(--sp-3);
+  max-width: 68ch;
+}
+
+/* ─── The map of every screen, at the foot of Home ──────────
+   Same register as the per-section footers: a quiet list on the
+   page background, below a hairline, after everything that
+   matters. It is a reference, not a destination — if it draws
+   the eye on a screen whose job is to show what needs
+   attention, it is doing harm. */
+
+.wpds.wpds-v2 .wpds-toolmap {
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--wp-line);
+}
+.wpds.wpds-v2 .wpds-toolmap__title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--wp-muted);
+  margin: 0 0 var(--sp-3);
+}
+.wpds.wpds-v2 .wpds-toolmap__groups { margin: 0; }
+
+/* Section name in a fixed column, its screens beside it. A
+   fixed column rather than a flexible one so the section names
+   line up down the left and the whole thing scans as a table of
+   contents, which is what it is. */
+.wpds.wpds-v2 .wpds-toolmap__group {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-4);
+  margin-bottom: var(--sp-2);
+}
+.wpds.wpds-v2 .wpds-toolmap__group:last-child { margin-bottom: 0; }
+.wpds.wpds-v2 .wpds-toolmap__group > dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wp-ink-2);
+}
+.wpds.wpds-v2 .wpds-toolmap__group > dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+}
+.wpds.wpds-v2 .wpds-toolmap__group > dd a { font-size: 13px; }
+
+.wpds.wpds-v2 .wpds-toolmap__note {
+  margin: var(--sp-3) 0 0;
+  font-size: 12px;
+  color: var(--wp-muted);
+}
+
+/* One column under the admin's narrow breakpoint — a 120px label
+   column and a wrapping link list in what is left of a phone
+   width is two cramped columns instead of one readable one. */
+@media (max-width: 782px) {
+  .wpds.wpds-v2 .wpds-toolmap__group {
+    grid-template-columns: 1fr;
+    gap: var(--sp-1);
+    margin-bottom: var(--sp-4);
+  }
+}
+
+/* ─── Moved out of inline <style> tags ──────────────────────
+   WordPress.org requires CSS to go through the enqueue system:
+   an inline <style> block cannot be deduplicated, versioned or
+   dequeued by a site that needs to override it, and a reviewer
+   cannot tell at a glance whether anything in it is interpolated.
+
+   Neither block below ever was — both are static — which is why
+   they belong in a stylesheet rather than in wp_add_inline_style().
+   From includes/metabox-headers.php. */
+
+    /* Review modal — the modal body is already a flex column (see
+       .wpds-modal__body in wpds.css), so making #wellweb-schema-review-
+       content a flex column with flex:1 lets the diff wrap fill all
+       remaining vertical space. The min-height:0 chain is required
+       because flex children default to min-height:auto, which would
+       prevent the panes from shrinking below their natural height and
+       force the modal to overflow. */
+    #wellweb-schema-review-content {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      gap: 8px;
+    }
+    .wellweb-schema-diff-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+    .wellweb-schema-diff-side {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .wellweb-schema-diff-side__label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-bottom: 4px;
+      flex: none;
+    }
+    /* Diff panes — mono, scrollable, fill the remaining height of the
+       flex side. Row highlighting maps changed lines to soft warn /
+       added lines to soft success / removed to soft error. */
+    .wellweb-schema-diff-pane {
+      margin: 0;
+      padding: 0;
+      flex: 1;
+      min-height: 240px;
+      overflow: auto;
+      background: var(--wp-sunken);
+      border: 1px solid var(--wp-line);
+      border-radius: 4px;
+      font-family: var(--wp-mono);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .wellweb-schema-diff-pane .row {
+      padding: 0 8px;
+      white-space: pre;
+    }
+    .wellweb-schema-diff-pane .row--changed { background: var(--wp-warn-bg); }
+    .wellweb-schema-diff-pane .row--added   { background: var(--wp-success-bg); }
+    .wellweb-schema-diff-pane .row--removed { background: var(--wp-error-bg); }
+    .wellweb-schema-diff-pane .row--empty   { opacity: .35; }
+    /* Hunk header strip — visually separates each hunk in git-style. */
+    .wellweb-schema-diff-pane .hunk-hdr {
+      padding: 2px 8px;
+      background: var(--wp-blue-tint);
+      color: var(--wp-blue);
+      font-weight: 600;
+      border-top: 1px solid var(--wp-blue-line);
+      border-bottom: 1px solid var(--wp-blue-line);
+      white-space: pre;
+    }
+    .wellweb-schema-diff-pane .hunk-hdr:first-child { border-top: 0; }
+    /* Stats summary — +added, -removed, =unchanged. Flex-none so it
+       doesn't compress the diff panes below. */
+    .wellweb-schema-diff-stats {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-family: var(--wp-mono);
+      font-size: 12px;
+      font-weight: 600;
+      flex: none;
+    }
+    .wellweb-schema-diff-stats .stat--add { color: var(--wp-success); }
+    .wellweb-schema-diff-stats .stat--rm  { color: var(--wp-error); }
+    .wellweb-schema-diff-stats .stat--eq  { color: var(--wp-muted); }
+  
+
+
+/* ─── Home: the worklist ────────────────────────────────────
+   Two tiers in one list (docs/plans/the-redesign.md §1): setup
+   rows that disappear when done, coverage rows that stay. The
+   headline block above the rows carries the pooled fraction and
+   its own explanation, because a score nobody can audit is not
+   a fact.
+
+   Rows follow the .wpds-issue anatomy (mark, body, trailing
+   action) but need a fraction column and done/attention states,
+   which .wpds-issue does not model — hence a component, not a
+   variant. */
+
+.wpds.wpds-v2 .wpds-work-head {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--wp-line);
+}
+.wpds.wpds-v2 .wpds-work-head__line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wpds.wpds-v2 .wpds-work-head__pct {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.wpds.wpds-v2 .wpds-work-head__word {
+  font-size: 15px;
+  color: var(--wp-ink-2);
+}
+.wpds.wpds-v2 .wpds-work-head__sub {
+  color: var(--wp-muted);
+  margin-inline-start: auto;
+}
+.wpds.wpds-v2 .wpds-work-head .wpds-meter { margin-top: 12px; }
+
+/* The arithmetic, on demand. A details element so it costs one line closed. */
+.wpds.wpds-v2 .wpds-work-how {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--wp-muted);
+}
+.wpds.wpds-v2 .wpds-work-how > summary {
+  cursor: pointer;
+  width: fit-content;
+  color: var(--wp-muted);
+}
+.wpds.wpds-v2 .wpds-work-how > summary:hover { color: var(--wp-ink-2); }
+.wpds.wpds-v2 .wpds-work-how p { margin: 8px 0 0; max-width: 640px; }
+.wpds.wpds-v2 .wpds-work-how ul {
+  margin: 8px 0 0;
+  padding-inline-start: 18px;
+}
+.wpds.wpds-v2 .wpds-work-how li { margin: 2px 0; }
+
+.wpds.wpds-v2 .wpds-work {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+}
+.wpds.wpds-v2 .wpds-work + .wpds-work { border-top: 1px solid var(--wp-divider); }
+.wpds.wpds-v2 .wpds-work__mark {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--wp-line-strong);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+.wpds.wpds-v2 .wpds-work__body { flex: 1; min-width: 0; }
+.wpds.wpds-v2 .wpds-work__label { font-weight: 600; }
+.wpds.wpds-v2 .wpds-work__hint {
+  color: var(--wp-muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.wpds.wpds-v2 .wpds-work__count {
+  color: var(--wp-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Done rows stay, ticked and quiet — removing them is what leaves a healthy
+   site with a blank screen that reads as broken. */
+.wpds.wpds-v2 .wpds-work.is-done .wpds-work__mark {
+  border: 0;
+  background: var(--wp-success-bg);
+  color: var(--wp-success);
+}
+.wpds.wpds-v2 .wpds-work.is-done .wpds-work__label {
+  font-weight: 400;
+  color: var(--wp-muted);
+}
+
+/* Attention rows are rows — same anatomy, warn/error mark, sorted up by the
+   assembler rather than promoted into a panel of their own. */
+.wpds.wpds-v2 .wpds-work.is-attention .wpds-work__mark {
+  border: 0;
+  background: var(--wp-warn-bg);
+  color: var(--wp-warn);
+}
+.wpds.wpds-v2 .wpds-work.is-attention--error .wpds-work__mark {
+  background: var(--wp-error-bg);
+  color: var(--wp-error);
+}
+
+.wpds.wpds-v2 .wpds-work.is-locked .wpds-work__label { color: var(--wp-muted); }
+
+/* ─── Home: recent changes, one collapsed line ───────────── */
+.wpds.wpds-v2 details.wpds-recent > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 18px;
+  font-weight: 600;
+}
+.wpds.wpds-v2 details.wpds-recent > summary::-webkit-details-marker { display: none; }
+/* No second chevron here: details.wpds-panel already draws one before the
+   label (wpds.css), and a trailing ⌄ beside it was two controls for one fold. */
+.wpds.wpds-v2 details.wpds-recent[open] > summary { border-bottom: 1px solid var(--wp-line); }
+.wpds.wpds-v2 .wpds-work-recent__empty { margin: 0; }
+
+/* ─── Home: All tools ───────────────────────────────────────
+   Every screen, grouped by section, behind the same fold as
+   Recent changes. Rendered by wellweb_seo_dashboard_render_tools(). */
+.wpds.wpds-v2 details.wpds-recent + details.wpds-tools,
+.wpds.wpds-v2 .wpds-panel + details.wpds-tools { margin-top: 16px; }
+.wpds.wpds-v2 .wpds-tools__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px 32px;
+  padding: 18px;
+}
+.wpds.wpds-v2 .wpds-tools__group { min-width: 0; }
+.wpds.wpds-v2 .wpds-tools__heading {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--wp-muted);
+}
+.wpds.wpds-v2 .wpds-tools__list { margin: 0; padding: 0; list-style: none; }
+.wpds.wpds-v2 .wpds-tools__list li { margin: 0 0 10px; }
+.wpds.wpds-v2 .wpds-tools__list a { font-weight: 600; text-decoration: none; }
+.wpds.wpds-v2 .wpds-tools__list a:hover,
+.wpds.wpds-v2 .wpds-tools__list a:focus { text-decoration: underline; }
+.wpds.wpds-v2 .wpds-tools__hint { font-size: 12px; color: var(--wp-muted); margin-top: 2px; }
+
+/* ─── Post editor: schema blocks ────────────────────────────
+   The @graph as a list (plan §10): one collapsible block per
+   node, a remove control, suggestions beneath, raw JSON behind
+   a toggle. Rendered entirely by assets/js/schema-blocks.js. */
+
+.wpds .wpds-schema-block {
+  border: 1px solid var(--wp-line);
+  border-radius: var(--r-lg);
+  margin-bottom: 8px;
+  background: var(--wp-surface);
+}
+.wpds .wpds-schema-block__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.wpds .wpds-schema-block__head::-webkit-details-marker { display: none; }
+.wpds .wpds-schema-block__name {
+  color: var(--wp-ink-2);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wpds .wpds-schema-block__remove { margin-inline-start: auto; flex: none; }
+.wpds .wpds-schema-block__json {
+  margin: 0;
+  padding: 12px 14px;
+  border-top: 1px solid var(--wp-divider);
+  font-family: var(--wp-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--wp-ink-2);
+  background: var(--wp-sunken);
+  overflow-x: auto;
+  max-height: 320px;
+}
+
+.wpds .wellweb-schema-suggest {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--wp-line-strong);
+  border-radius: var(--r-lg);
+}
+.wpds .wellweb-schema-suggest__label { font-size: 12px; margin-bottom: 8px; }
+.wpds .wellweb-schema-suggest__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+.wpds .wellweb-schema-suggest__row .wpds-muted { flex: 1; font-size: 12px; }
+
+.wpds .wellweb-schema-raw { margin: 8px 0 12px; }
+.wpds .wellweb-schema-raw__area { margin-top: 8px; }
+
+/* ─── Post editor: the preview folds ─────────────────────────
+   Open where the editor is wide; schema-blocks.js closes it on
+   load when the box is narrow (plan §9). */
+.wpds .wellweb-preview-fold > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.wpds .wellweb-preview-fold > summary::-webkit-details-marker { display: none; }
+.wpds .wellweb-preview-fold > summary::after {
+  content: "⌄";
+  color: var(--wp-muted);
+  margin-inline-start: 6px;
+  display: inline-block;
+}
+.wpds .wellweb-preview-fold[open] > summary::after { transform: rotate(180deg); }
+
+/* ─── Design System v2.8 corrections to the vendored sheet ───
+   Two rules in wpds-v2.css predate the v2.8 export and disagree
+   with it. They are corrected here rather than in wpds.css for
+   the reason stated at the top of this file: the vendored sheet
+   loads after the base one, so a correction written there loses.
+   The vendored file itself stays verbatim. */
+
+/* Small button: 4/10 at 12px, not 5/12. Half a step, but it is the
+   size used in a table's actions column and beside a key row, and
+   two pixels of vertical padding is the difference between a row
+   that is 30px tall and one that is 34px. */
+.wpds.wpds-v2 .wpds-btn--sm,
+.wpds .wpds-btn--sm { padding: 4px 10px; font-size: 12px; }
+
+/* SERP preview: the design system measures Google, so this block
+   is the one place in the admin whose type is arial rather than the
+   system stack — 18px title in Google's link blue, 13px description,
+   and a breadcrumb line above rather than a URL line below. Card
+   radius, 4px, so it sits with every other framed thing. */
+.wpds .wpds-serp {
+  background: var(--wp-surface);
+  border: 1px solid var(--wp-line);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  font-family: arial, sans-serif;
+}
+.wpds .wpds-serp__crumb {
+  color: #4d5156;
+  font-size: 12px;
+  line-height: 1.4;
+  margin-bottom: 2px;
+  font-family: arial, sans-serif;
+}
+.wpds .wpds-serp__title {
+  color: #1a0dab;
+  font-size: 18px;
+  line-height: 1.3;
+  margin-bottom: 4px;
+  font-family: arial, sans-serif;
+}
+.wpds .wpds-serp__desc,
+.wpds .wpds-serp__snippet {
+  color: #4d5156;
+  font-size: 13px;
+  line-height: 1.55;
+  font-family: arial, sans-serif;
+}
+
+/* ─── Aligned to the Design system sheet (v2.8) ─────────────
+   wpds-v2.css is vendored and stays verbatim; where it
+   disagreed with the sheet, the sheet wins and the correction
+   lives here.
+
+   Panel = the sheet's Card: 4px radius (--r-md), the 1px
+   --sh-sm lift, 18px padding. The redesign drew it at 8px,
+   flat, 20/24 — softer than every other surface in wp-admin. */
+.wpds.wpds-v2 .wpds-panel {
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-sm);
+  padding: 18px;
+}
+.wpds.wpds-v2 .wpds-panel--flush { padding: 0; }
+.wpds.wpds-v2 .wpds-strip { border-radius: var(--r-md); }
+
+/* Segmented filter = the sheet's button group: 3px radius,
+   line-strong frame, and the pressed option in blue tint with
+   blue text — not a black fill, which read as a primary
+   button sitting inside a filter. */
+.wpds.wpds-v2 .wpds-seg {
+  border-color: var(--wp-line-strong);
+  border-radius: var(--r-sm);
+}
+.wpds.wpds-v2 .wpds-seg__btn[aria-pressed="true"] {
+  background: var(--wp-blue-tint);
+  color: var(--wp-blue);
+}
