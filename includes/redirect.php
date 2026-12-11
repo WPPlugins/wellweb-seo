@@ -39,16 +39,36 @@ function wellweb_seo_normalize_redirect_from( $from ) {
   if ( ! is_array( $parts ) ) {
     return $from;
   }
-  if ( ! empty( $parts['host'] ) ) {
-    $home_host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
-    if ( strtolower( $parts['host'] ) !== strtolower( $home_host ) ) {
+  $path = isset( $parts['path'] ) ? $parts['path'] : '';
+  if ( ! empty( $parts['host'] ) && wellweb_seo_redirect_from_is_foreign( $from ) ) {
+    // "blog-post/" typed without its leading slash used to be saved as
+    // "http://blog-post/": a host no site can have (no dot), so it is the
+    // first segment of a path here. A real host is left alone.
+    if ( false !== strpos( $parts['host'], '.' ) ) {
       return $from;
     }
+    $path = $parts['host'] . '/' . ltrim( $path, '/' );
   }
 
-  $path = '/' . trim( isset( $parts['path'] ) ? $parts['path'] : '', '/' );
+  $path = '/' . trim( $path, '/' );
 
   return $path . ( isset( $parts['query'] ) && $parts['query'] !== '' ? '?' . $parts['query'] : '' );
+}
+
+/**
+ * Whether a rule's source names a host other than this site's. Requests only
+ * ever arrive for this site, so such a rule can never apply; read by its path
+ * alone, "https://other.test/" would claim this site's home page.
+ *
+ * @param string $from
+ * @return bool
+ */
+function wellweb_seo_redirect_from_is_foreign( $from ) {
+  $host = (string) wp_parse_url( trim( (string) $from ), PHP_URL_HOST );
+  if ( '' === $host ) {
+    return false;
+  }
+  return strtolower( $host ) !== strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
 }
 
 /**
@@ -296,8 +316,15 @@ function wellweb_seo_redirect_static(){
         continue;
       }
 
+      // Rules saved before sources were normalised are read the same way as
+      // new ones; a source on another host can never be this request.
+      $from = wellweb_seo_normalize_redirect_from( $redirect['from'] );
+      if ( wellweb_seo_redirect_from_is_foreign( $from ) ) {
+        continue;
+      }
+
       // Parse URL to ensure proper comparison
-      $parts = wp_parse_url($redirect['from']);
+      $parts = wp_parse_url( $from );
 
       // Skip malformed URLs
       if ($parts === false || !isset($parts['path'])) {

@@ -533,6 +533,14 @@ function wellweb_seo_sanitize_redirects_option( $value ) {
 
   $clean = array();
   foreach ( $value as $index => $row ) {
+    // A source typed without its leading slash ("old-page/") is a path, not a
+    // host: esc_url_raw() would save it as "http://old-page/".
+    if ( is_array( $row ) && isset( $row['from'] ) && is_string( $row['from'] ) ) {
+      $typed = trim( $row['from'] );
+      if ( '' !== $typed && ! preg_match( '#^(/|\\?|[a-z][a-z0-9+.\\-]*:)#i', $typed ) ) {
+        $row['from'] = '/' . $typed;
+      }
+    }
     $row = wellweb_seo_sanitize_row( $row, $types );
     if ( ! $row ) {
       continue;

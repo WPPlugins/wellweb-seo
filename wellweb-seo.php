@@ -3,7 +3,7 @@
  * Plugin Name: Well Web SEO
  * Plugin URI: https://wellweb.marketing/tools/wellweb-seo/
  * Description: Technical SEO for WordPress: meta titles and descriptions, JSON-LD schema with validation, sitemaps, redirects, and Search Console verdicts.
- * Version: 2.34.1
+ * Version: 2.34.2
  * Author: Well Web Marketing
  * Author URI: https://wellweb.marketing/
  * License: GPL-2.0-or-later
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Define plugin file constant for activation/deactivation hooks
 define( 'WELLWEB_SEO_PLUGIN_FILE', __FILE__ );
-define( 'WELLWEB_SEO_VERSION', '2.34.1' );
+define( 'WELLWEB_SEO_VERSION', '2.34.2' );
 
 // Where the separate, paid Well Web SEO Pro add-on is described. Linked from one
 // line at the foot of the Settings screen; nothing in this plugin depends on it.

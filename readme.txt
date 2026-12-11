@@ -4,7 +4,7 @@ Tags: seo, schema, structured data, sitemap, redirects
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.34.1
+Stable tag: 2.34.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -194,7 +194,7 @@ plugin waits for it.
 
 == Changelog ==
 
-= 2.34.1 =
-* Changed: the optional usage report now says whether this copy was installed from WordPress.org, so a site is offered only the actions its copy supports
+= 2.34.2 =
+* Fixed: a redirect whose source was typed without its leading slash (for example `old-post/`) could redirect the home page. Such sources are now saved as paths, and a rule whose source is on another domain no longer matches anything on this site
 
 Earlier versions were not distributed through WordPress.org.
