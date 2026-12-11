@@ -67,6 +67,9 @@ $wellweb_seo_options = array(
 	'wellweb_seo_runs_index',
 	// The generated encryption key (the values it protected are removed above).
 	'wellweb_seo_encryption_key',
+	'wellweb_seo_key_migrated',
+	'wellweb_seo_key_migration_backup',
+	'wellweb_seo_bridge_log',
 	// A half-finished self-hosted update.
 	'wellweb_seo_update_lock',
 );

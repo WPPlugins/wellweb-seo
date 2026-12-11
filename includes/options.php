@@ -1379,7 +1379,7 @@ function wellweb_seo_settings_telemetry_field() {
       <span><?php esc_html_e( 'Help improve Well Web SEO by sharing usage data', 'wellweb-seo' ); ?></span>
     </label>
     <p class="description">
-      <?php esc_html_e( 'When enabled, this sends: your site URL and administrator email address, the plugin, WordPress, PHP and MySQL versions, your locale and timezone, which features are switched on (on/off only, never their settings), and counts such as schemas generated and redirects in place. Page content, titles, descriptions, API keys and anything about your visitors are never sent.', 'wellweb-seo' ); ?>
+      <?php esc_html_e( 'When enabled, this sends: your site URL and administrator email address, the plugin, WordPress, PHP and MySQL versions, whether the plugin came from WordPress.org or from wellweb.marketing, your locale and timezone, which features are switched on (on/off only, never their settings), and counts such as schemas generated and redirects in place. Page content, titles, descriptions, API keys and anything about your visitors are never sent.', 'wellweb-seo' ); ?>
       <a href="https://wellweb.marketing/privacy-policy" target="_blank" rel="noopener"><?php esc_html_e( 'Privacy Policy', 'wellweb-seo' ); ?></a>
     </p>
     <?php

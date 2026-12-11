@@ -4,7 +4,7 @@ Tags: seo, schema, structured data, sitemap, redirects
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.34.0
+Stable tag: 2.34.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -120,7 +120,8 @@ carry noindex.
 
 *What is sent:* your site's URL, a random identifier the plugin made for
 it, and its administrator email address; the plugin,
-WordPress, PHP and MySQL versions; your locale and timezone; whether the site
+WordPress, PHP and MySQL versions; whether this copy of the plugin came from
+WordPress.org; your locale and timezone; whether the site
 is multisite; which features are switched on, as on/off flags only; and
 counts — how many schemas have been generated, how many redirects exist, how
 many post types are enabled, how many pages carry noindex, and whether search
@@ -193,8 +194,7 @@ plugin waits for it.
 
 == Changelog ==
 
-= 2.34.0 =
-* Changed: tested with WordPress 7.2
-* First version published on WordPress.org
+= 2.34.1 =
+* Changed: the optional usage report now says whether this copy was installed from WordPress.org, so a site is offered only the actions its copy supports
 
 Earlier versions were not distributed through WordPress.org.

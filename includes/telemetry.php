@@ -35,11 +35,12 @@ class WellWeb_Telemetry {
      *
      *   1  everything up to and including plugin 2.23.9 (implied — never sent)
      *   2  adds payload_version
+     *   3  adds channel: which copy of the plugin is reporting
      *
      * Bump it when a field is ADDED or its meaning changes. Not when a value
      * changes: that is what the value is for.
      */
-    const PAYLOAD_VERSION = 2;
+    const PAYLOAD_VERSION = 3;
 
     /** The payload of the most recent send this request, exactly as it went out. */
     private static $last_payload = null;
@@ -329,6 +330,10 @@ class WellWeb_Telemetry {
 
             // How to read everything below. See PAYLOAD_VERSION.
             'payload_version' => self::PAYLOAD_VERSION,
+
+            // Which copy this is: the one from WordPress.org, unless the
+            // self-hosted copy's own file says otherwise (telemetry-remote.php).
+            'channel'         => 'wporg',
 
             // Versions
             'plugin_version'  => $plugin_version,
